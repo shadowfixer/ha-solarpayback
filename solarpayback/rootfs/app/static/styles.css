@@ -738,6 +738,20 @@ tbody tr:hover { background: var(--paper); }
   justify-content: center;
 }
 .modal-close:hover { background: var(--paper); color: var(--ink); }
+/* Read-only month-breakdown modal: a bit wider so the 3-wide This Month tile
+   grid (and the 5-wide stats row it reuses) fits without horizontal squeeze. */
+.modal-compact { max-width: 560px; }
+.modal-body { padding: 4px 0; }
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+}
+.modal-compact .stats-grid { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 480px) {
+  .modal-compact .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
 
 /* Danger Zone */
 .danger-zone { border-color: var(--bad); }

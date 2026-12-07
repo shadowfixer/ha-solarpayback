@@ -13,10 +13,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 
   <!-- Theme script: runs in <head> before paint -->
-    <script src="theme.js?v=1.4.1"></script>
+    <script src="theme.js?v=1.4.2"></script>
 
     <!-- Styles -->
-    <link rel="stylesheet" href="styles.css?v=1.4.1">
+    <link rel="stylesheet" href="styles.css?v=1.4.2">
 </head>
 <body>
   <!-- Header -->
@@ -418,6 +418,35 @@
 
   <!-- Modals -->
   <div id="modalOverlay" class="modal-overlay" hidden></div>
+  <!-- Month breakdown (read-only) — shown when a month row is clicked on the Dashboard -->
+  <div id="modalMonthBreakdown" class="modal modal-compact" hidden role="dialog" aria-labelledby="modalMonthBreakdownTitle" aria-modal="true">
+    <header class="modal-header">
+      <h2 id="modalMonthBreakdownTitle">Month Breakdown</h2>
+      <button class="modal-close" type="button" aria-label="Close">&times;</button>
+    </header>
+    <div class="modal-body">
+      <div class="stats-grid">
+        <div class="stat"><span class="stat-label muted">Generated</span><span id="mbGen" class="stat-value num"></span></div>
+        <div class="stat"><span class="stat-label muted">Exported</span><span id="mbExp" class="stat-value num"></span></div>
+        <div class="stat"><span class="stat-label muted">Self-used</span><span id="mbUsed" class="stat-value num"></span></div>
+
+        <div class="stat"><span class="stat-label muted">Solar export</span><span id="mbSolarExp" class="stat-value num"></span></div>
+        <div class="stat"><span class="stat-label muted">Battery export</span><span id="mbBattExp" class="stat-value num"></span></div>
+        <div class="stat"><span class="stat-label muted">&nbsp;</span><span id="mbSpacer" class="stat-value num"></span></div>
+
+        <div class="stat"><span class="stat-label muted">Export Income</span><span id="mbExportIncome" class="stat-value num"></span></div>
+        <div class="stat"><span class="stat-label muted">Solar-used value</span><span id="mbSolarUsedValue" class="stat-value num"></span></div>
+        <div class="stat"><span class="stat-label muted">Battery self-use value</span><span id="mbBattSelfUse" class="stat-value num"></span></div>
+
+        <div class="stat"><span class="stat-label muted">Grid Events</span><span id="mbGridEvents" class="stat-value num"></span></div>
+        <div class="stat"><span class="stat-label muted">Total saved</span><span id="mbTotalSaved" class="stat-value num" style="color:#2E7D4F;"></span></div>
+        <div class="stat"><span class="stat-label muted">&nbsp;</span><span id="mbSpacer2" class="stat-value num"></span></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary modal-cancel">Close</button>
+      </div>
+    </div>
+  </div>
   <div id="modalAddMonth" class="modal" hidden role="dialog" aria-labelledby="modalAddMonthTitle" aria-modal="true">
     <header class="modal-header">
       <h2 id="modalAddMonthTitle">Add Monthly Figures</h2>
@@ -456,6 +485,6 @@
   </div>
 
   <!-- Scripts -->
-    <script type="module" src="js/app.js?v=1.4.1"></script>
+    <script type="module" src="js/app.js?v=1.4.2"></script>
 </body>
 </html>

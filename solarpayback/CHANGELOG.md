@@ -2,6 +2,17 @@
 
 All notable changes to the **HA SolarPayBack** add-on.
 
+## [1.4.2] - 2026-12-05 (UI)
+
+### Monthly Breakdown — read-only month popup
+- Clicking a month row in the Monthly Breakdown table now opens a **read-only
+  "Breakdown — <Month>"** popup instead of the hidden "Add Monthly Figures" edit form.
+- The popup mirrors the This Month card's tiles for the selected (closed) month:
+  Generated / Exported / Self-used, Solar export / Battery export,
+  Export Income / Solar-used value / Battery self-use value,
+  Grid Events / Total saved — static, taken from the same calculated data as the card.
+- The **"Add Month Manually"** button still opens the edit form for manual entry.
+
 ## [1.4.1] - 2026-11-27 (UI)
 
 ### This Month card — tile layout

@@ -4,14 +4,14 @@
 // Cache-busting: each sub-import carries ?v=<release> so a fresh app.js (loaded with a
 // new ?v= from index.html) always fetches the current module copies — never a stale
 // browser-cached ES module. Bump together with the version in config.yaml.
-import { storage } from './storage.js?v=1.4.1';
-import { Calc } from './calc.js?v=1.4.1';
-import { OverviewView } from './views/overview.js?v=1.4.1';
-import { LiveView } from './views/live.js?v=1.4.1';
-import { HistoryView } from './views/history.js?v=1.4.1';
-import { SettingsView } from './views/settings.js?v=1.4.1';
-import { PaybackView } from './views/payback.js?v=1.4.1';
-import { Utils } from './utils.js?v=1.4.1';
+import { storage } from './storage.js?v=1.4.2';
+import { Calc } from './calc.js?v=1.4.2';
+import { OverviewView } from './views/overview.js?v=1.4.2';
+import { LiveView } from './views/live.js?v=1.4.2';
+import { HistoryView } from './views/history.js?v=1.4.2';
+import { SettingsView } from './views/settings.js?v=1.4.2';
+import { PaybackView } from './views/payback.js?v=1.4.2';
+import { Utils } from './utils.js?v=1.4.2';
 
 class HASolarPayBackApp {
   constructor() {
@@ -124,6 +124,15 @@ class HASolarPayBackApp {
     const cancelBtn = modal.querySelector('.modal-cancel');
     const form = document.getElementById('formAddMonth');
 
+    // Read-only month-breakdown modal
+    const bModal = document.getElementById('modalMonthBreakdown');
+    const bClose = bModal.querySelector('.modal-close');
+    const bCancel = bModal.querySelector('.modal-cancel');
+    const closeBreakdown = () => {
+      bModal.hidden = true;
+      overlay.hidden = true;
+    };
+
     const openModal = () => {
       modal.hidden = false;
       overlay.hidden = false;
@@ -141,7 +150,13 @@ class HASolarPayBackApp {
     document.getElementById('btnAddMonth').addEventListener('click', openModal);
     closeBtn.addEventListener('click', closeModal);
     cancelBtn.addEventListener('click', closeModal);
-    overlay.addEventListener('click', closeModal);
+    bClose.addEventListener('click', closeBreakdown);
+    bCancel.addEventListener('click', closeBreakdown);
+    overlay.addEventListener('click', () => {
+      modal.hidden = true;
+      bModal.hidden = true;
+      overlay.hidden = true;
+    });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -163,6 +178,35 @@ class HASolarPayBackApp {
 
   setupAddMonthButton() {
     // Already handled in setupModals
+  }
+
+  // Open the read-only month-breakdown popup for a CLOSED month. `month` is
+  // the fully-calculated month object produced by Calc.recalculateAll (i.e. the
+  // same data the This Month card renders), so the popup mirrors the card's
+  // tiles exactly and is static — it reflects the month as it stands, no
+  // live re-pricing surprise.
+  openMonthBreakdown(month) {
+    if (!month) return;
+    const set = (id, v, fmt) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = fmt(v == null ? 0 : v);
+    };
+    document.getElementById('modalMonthBreakdownTitle').textContent =
+      `Breakdown — ${Utils.formatMonth(month.month)}`;
+
+    set('mbGen', month.generated, v => Utils.fmtKwh(v));
+    set('mbExp', month.exported, v => Utils.fmtKwh(v));
+    set('mbUsed', month.solarUsed, v => Utils.fmtKwh(v));
+    set('mbSolarExp', month.solarExport, v => Utils.fmtKwh(v));
+    set('mbBattExp', month.batteryExport, v => Utils.fmtKwh(v));
+    set('mbExportIncome', month.exportIncome, v => Utils.fmtCurrency(v));
+    set('mbSolarUsedValue', month.solarUsedValue, v => Utils.fmtCurrency(v));
+    set('mbBattSelfUse', month.batterySelfUseValue, v => Utils.fmtCurrency(v));
+    set('mbGridEvents', month.gridEventIncome, v => Utils.fmtCurrency(v));
+    set('mbTotalSaved', month.totalSaved, v => Utils.fmtCurrency(v));
+
+    document.getElementById('modalMonthBreakdown').hidden = false;
+    document.getElementById('modalOverlay').hidden = false;
   }
 
   async openEditMonth(monthKey) {

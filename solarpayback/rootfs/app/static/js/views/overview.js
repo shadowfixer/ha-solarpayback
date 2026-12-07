@@ -4,7 +4,7 @@ import { Utils } from '../utils.js';
 import { storage } from '../storage.js';
 import { Calc } from '../calc.js';
 import { api } from '../api.js';
-import { RunwayView } from './runway.js?v=1.4.1';
+import { RunwayView } from './runway.js?v=1.4.2';
 
 export class OverviewView {
   constructor(app) {
@@ -122,9 +122,10 @@ export class OverviewView {
     `;
     }).join('');
 
-    // Click to edit
-    tbody.querySelectorAll('tr').forEach(tr => {
-      tr.addEventListener('click', () => this.app.openEditMonth(tr.dataset.month));
+    // Click a month to show its read-only breakdown (mirrors the This Month card).
+    tbody.querySelectorAll('tr').forEach((tr) => {
+      const month = this.monthlyData.find(m => m.month === tr.dataset.month);
+      tr.addEventListener('click', () => this.app.openMonthBreakdown(month));
     });
   }
 
