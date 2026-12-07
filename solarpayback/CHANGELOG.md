@@ -2,6 +2,16 @@
 
 All notable changes to the **HA SolarPayBack** add-on.
 
+## [1.4.3] - 2026-12-08 (UI)
+
+### Monthly Breakdown popup — centred + version consistency
+- The read-only month breakdown popup (and the Add-Month modal) now open **centred in
+  the visible viewport** instead of at the bottom-left (was `position: relative` in page
+  flow; now `position: fixed` + centred). Previously it could be hidden below the fold.
+- Fixed a version-consistency bug: `APP_VERSION` (backend, shown in the Settings badge)
+  was left behind at the previous release during the 1.4.2 bump, so the running add-on
+  reported v1.4.1 while config.yaml said 1.4.2. Both are now 1.4.3.
+
 ## [1.4.2] - 2026-12-05 (UI)
 
 ### Monthly Breakdown — read-only month popup
