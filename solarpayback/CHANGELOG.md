@@ -2,6 +2,28 @@
 
 All notable changes to the **HA SolarPayBack** add-on.
 
+## [1.4.4] - 2026-12-15 (UI)
+
+### Live view — energy-distribution style flow diagram
+- Replaced the old box-layout power-flow diagram on the Live view with a **circular,
+  Home-Assistant "energy-distribution" style** diagram: four nodes (Solar top, Grid
+  left, Battery right, Home as the large bottom hub), each showing its live power value,
+  Battery showing an SoC bar, Grid showing Importing/Exporting.
+- **Curved, colour-coded flow lines with animated dots** travel source→sink on active
+  flows: grid↔home (import/export), solar→home, battery→home, solar→battery (PV
+  charging), grid→battery, solar→grid (PV export). Inactive flows stay faint.
+- Respects `prefers-reduced-motion` (animation off when the user has that preference).
+- Live polling and saving-rate calculation unchanged.
+
+### Payback tab — cumulative chart back to "With vs Without Battery"
+- Restores the two-line projection view: **With Battery** (total savings) vs **Without
+  Battery** (total savings minus the battery's contribution — battery export income +
+  battery self-use value), with grid-event income kept in both series.
+- Two payback-date chips ("With Battery" / "Without Battery") and two payback markers.
+
+### Version consistency
+- `APP_VERSION` (backend, shown in the Settings badge) now matches config.yaml (1.4.4).
+
 ## [1.4.3] - 2026-12-08 (UI)
 
 ### Monthly Breakdown popup — centred + version consistency

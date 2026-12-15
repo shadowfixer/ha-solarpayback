@@ -181,80 +181,125 @@ export class LiveView {
   }
 
   renderDiagram() {
-      const svg = document.getElementById('liveDiagram');
-      if (!svg) return;
+        const svg = document.getElementById('liveDiagram');
+        if (!svg) return;
 
-      const pv = this.getPowerValue('livePV');
-      const grid = this.gridValue != null ? this.gridValue : this.getPowerValue('liveGrid'); // kW, signed
-      const load = this.getPowerValue('liveLoad');
-      const bat = this.getPowerValue('liveBat');
-      const soc = parseFloat(document.getElementById('liveSoc')?.textContent) || 0;
+        const pv = this.getPowerValue('livePV');                       // kW (>=0)
+        const grid = this.gridValue != null ? this.gridValue : this.getPowerValue('liveGrid'); // kW signed (+=import, -=export)
+        const load = this.getPowerValue('liveLoad');                   // kW
+        const batNet = this.getPowerValue('liveBat');                  // kW signed (+=discharge)
+        const batChargeKw = this.batCharge || 0;                       // kW charging
+        const batDischargeKw = this.batDischarge || 0;                 // kW discharging
+        const soc = parseFloat(document.getElementById('liveSoc')?.textContent) || 0;
 
-      // Bottom-up SoC gauge: fill proportional to SoC (0-100), anchored to the bottom.
-      const gaugeX = 132, gaugeW = 38, gaugeY = 22, gaugeH = 80;
-      const fillH = Math.max(0, Math.min(100, soc)) / 100 * (gaugeH - 4); // 4 = inner padding
-      const fillY = gaugeY + (gaugeH - 4) - fillH; // bottom-anchored
+        const importing = grid > 0;
+        const exporting = grid < 0;
+        const charging = batChargeKw > 0;
+        const discharging = batDischargeKw > 0;
 
-      // Simple flow diagram (boxes 180x120; battery shows a bottom-up SoC gauge)
-          const w = 660, h = 460;
-          svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-          svg.innerHTML = `
-            <defs>
-              <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-                <path d="M0,0 L0,6 L9,3 z" fill="var(--ink)"/>
-              </marker>
-            </defs>
+        const w = 660, h = 460;
 
-            <!-- PV Panel -->
-            <g transform="translate(20, 40)">
-              <rect x="0" y="0" width="180" height="120" rx="10" fill="var(--panel)" stroke="var(--panel-line)" stroke-width="2"/>
-              <text x="90" y="40" text-anchor="middle" fill="var(--sun)" font-weight="700" font-size="17">☀ PV</text>
-                            <text x="90" y="72" text-anchor="middle" fill="var(--on-panel)" font-weight="700" font-size="26">${pv >= 0 ? '+' : ''}${Utils.fmtPower(pv * 1000)}</text>
-                            <text x="90" y="100" text-anchor="middle" fill="var(--panel-line)" font-size="14">Generation</text>
-            </g>
+        // Node centres (HA energy-distribution style: Solar up top, Grid & Battery at the
+        // sides, Home large in the middle-bottom).
+        const N = {
+                  solar: { x: 330, y: 92 },
+                  grid:  { x: 122, y: 300 },
+                  batt:  { x: 538, y: 300 },
+                  home:  { x: 330, y: 392 }
+                };
+                const R = { solar: 54, grid: 54, batt: 54, home: 86 };
 
-            <!-- Battery -->
-                        <g transform="translate(240, 40)">
-                          <rect x="0" y="0" width="180" height="120" rx="10" fill="var(--panel)" stroke="var(--panel-line)" stroke-width="2"/>
-                          <text x="14" y="40" text-anchor="start" fill="var(--sun)" font-weight="700" font-size="17">🔋 Battery</text>
-                                                    <text x="14" y="72" text-anchor="start" fill="var(--on-panel)" font-weight="700" font-size="22">${bat >= 0 ? '+' : ''}${Utils.fmtPower(bat * 1000)}</text>
-                                                    <text x="14" y="100" text-anchor="start" fill="var(--panel-line)" font-size="14">SoC: ${soc.toFixed(0)}%</text>
-                          <!-- Battery gauge (bottom-up, proportional) -->
-                          <rect x="${gaugeX}" y="${gaugeY}" width="${gaugeW}" height="${gaugeH}" rx="4" fill="none" stroke="var(--panel-line)" stroke-width="2"/>
-                          <rect x="${gaugeX + 2}" y="${fillY}" width="${gaugeW - 4}" height="${fillH}" rx="2" fill="${soc > 50 ? 'var(--good)' : soc > 20 ? 'var(--sun)' : 'var(--bad)'}"/>
-                        </g>
+        const fmt = (kw) => Utils.fmtPower(Math.abs(kw) * 1000);
+        const col = {
+          solar: 'var(--sun)',
+          grid:  'var(--export)',
+          batt:  'var(--battery, var(--good))',
+          home:  'var(--bad)'
+        };
 
-            <!-- Grid -->
-                        <g transform="translate(460, 40)">
-                          <rect x="0" y="0" width="180" height="120" rx="10" fill="var(--panel)" stroke="var(--panel-line)" stroke-width="2"/>
-                          <text x="90" y="40" text-anchor="middle" fill="var(--export)" font-weight="700" font-size="17">⚡ Grid</text>
-                                                    <text x="90" y="72" text-anchor="middle" fill="var(--on-panel)" font-weight="700" font-size="26">${Utils.fmtPower(Math.abs(grid) * 1000)}</text>
-                                                    <text x="90" y="100" text-anchor="middle" fill="var(--panel-line)" font-size="14">${grid > 0 ? 'Import' : 'Export'}</text>
-                        </g>
+        // ---- node circle + label helper: icon, big value, node name, then a status line ----
+                const node = (key, icon, value, name, status) => `
+                  <g>${''}
+                    <circle cx="${N[key].x}" cy="${N[key].y}" r="${R[key]}"
+                      fill="${key==='home' ? 'var(--home-fill, var(--paper))' : 'var(--surface)'}"
+                      stroke="${col[key]}" stroke-width="3"/>
+                    <text x="${N[key].x}" y="${N[key].y - 20}" text-anchor="middle" fill="${col[key]}" font-size="20">${icon}</text>
+                    <text x="${N[key].x}" y="${N[key].y + 4}" text-anchor="middle" fill="var(--on-panel)" font-weight="700" font-size="22">${value}</text>
+                    <text x="${N[key].x}" y="${N[key].y + 24}" text-anchor="middle" fill="var(--panel-line)" font-size="12">${name}</text>
+                    ${status || ''}
+                  </g>`;
 
-            <!-- House Load -->
-            <g transform="translate(240, 260)">
-              <rect x="0" y="0" width="180" height="120" rx="10" fill="var(--panel)" stroke="var(--panel-line)" stroke-width="2"/>
-              <text x="90" y="40" text-anchor="middle" fill="var(--bad)" font-weight="700" font-size="17">🏠 House</text>
-                            <text x="90" y="72" text-anchor="middle" fill="var(--on-panel)" font-weight="700" font-size="26">${Utils.fmtPower(load * 1000)}</text>
-                            <text x="90" y="100" text-anchor="middle" fill="var(--panel-line)" font-size="14">Load</text>
-            </g>
+        // ---- flow lines + animated dots: build each link's edges from the node
+                // geometry (N/R) so every line anchors to the correct node border. Each pair
+                // chooses which edge of each node to use, then we draw a cubic bezier with a
+                // mid control point pushed away from the nodes (clear of their borders).
+                // Edge picks: 't','b','l','r'. 'home' always receives at its top or nearest side.
+                const flowPath = (a, ea, b, eb) => {
+                  const s = (k, e) => e === 't' ? [N[k].x, N[k].y - R[k]]
+                                  : e === 'b' ? [N[k].x, N[k].y + R[k]]
+                                  : e === 'l' ? [N[k].x - R[k], N[k].y]
+                                  :           [N[k].x + R[k], N[k].y];
+                  const [ax, ay] = s(a, ea), [bx, by] = s(b, eb);
+                  const cx = (ax + bx) / 2;
+                  const cy = (ay + by) / 2 - 40;   // gentle upward bow, clear of borders
+                  return `M ${ax} ${ay} C ${cx} ${cy} ${cx} ${cy} ${bx} ${by}`;
+                };
+                const LINKS = {
+                  'grid-home':    ['grid', 'r', 'home', 'l'],
+                  'solar-home':   ['solar', 'b', 'home', 't'],
+                  'batt-home':    ['batt', 'l', 'home', 'r'],
+                  'home-grid':    ['home', 'l', 'grid', 'r'],
+                  'solar-grid':   ['solar', 'l', 'grid', 't'],
+                  'solar-batt':   ['solar', 'r', 'batt', 't'],
+                  'grid-batt':    ['grid', 'b', 'batt', 'b'],
+                };
+                const flow = (a, b, active, dots, dur=2.4) => {
+                  const d = flowPath(...LINKS[`${a}-${b}`]);
+                  const anims = active
+                    ? Array.from({ length: dots }, (_, i) =>
+                        `<circle r="7" fill="${col[b]}">
+                           <animateMotion dur="${dur}s" repeatCount="indefinite"
+                             begin="${(i * dur / dots).toFixed(2)}s" path="${d}"/>
+                         </circle>`).join('')
+                    : '';
+                  return `
+                    <path d="${d}" stroke="${col[b]}" stroke-width="${active ? 4 : 1.5}"
+                      fill="none" opacity="${active ? 0.9 : 0.18}" stroke-linecap="round"/>
+                    ${anims}`;
+                };
 
-            <!-- Flow arrows (routed so the export line does NOT cross the battery box) -->
-            <g stroke="var(--panel-line)" stroke-width="3" fill="none" marker-end="url(#arrow)">
-              <!-- PV -> Battery -->
-              <path d="M200 100 Q220 100 240 100" opacity="${this.batCharge > 0 ? 1 : 0.3}"/>
-              <!-- PV -> Grid (export) — routed DOWN and ACROSS UNDER the battery, then UP to the Grid box bottom edge -->
-                            <path d="M110 160 L110 205 L560 205 L560 160" opacity="${grid < 0 ? 1 : 0.3}"/>
-              <!-- Grid -> House (import) — routed under/round the battery -->
-              <path d="M550 160 L550 215 L350 215 L350 260" opacity="${grid > 0 ? 1 : 0.3}"/>
-              <!-- Battery -> House -->
-              <path d="M330 160 Q330 210 330 260" opacity="${this.batDischarge > 0 ? 1 : 0.3}"/>
-              <!-- PV -> House -->
-              <path d="M110 160 L110 205 L330 205 L330 260" opacity="${pv > 0 ? 1 : 0.3}"/>
-            </g>
-          `;
-    }
+                const flows = [
+                  flow('grid', 'home', importing, 4),
+                  flow('solar', 'home', pv > 0, 3),
+                  flow('batt', 'home', discharging, 3),
+                  flow('home', 'grid', exporting, 4),
+                  flow('solar', 'grid', exporting, 3),       // PV exporting
+                  flow('solar', 'batt', charging && pv > 0, 3),
+                  flow('grid', 'batt', charging && !(pv > 0), 3),  // charging from grid
+                ].join('');
+
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        svg.innerHTML = `
+          <defs>
+            <style>
+              @media (prefers-reduced-motion: reduce) { animateMotion { animation: none; } }
+            </style>
+          </defs>
+
+          <!-- connecting flows (drawn first, under the nodes) -->
+          <g>${flows}</g>
+
+          <!-- nodes -->
+          ${node('solar', '☀', fmt(pv), 'Solar', '')}
+                    ${node('grid', '⚡', fmt(grid), 'Grid',
+                           `<text x="${N.grid.x}" y="${N.grid.y+40}" text-anchor="middle" font-size="12" fill="${grid>0?'var(--bad)':'var(--good)'}">${importing?'Importing':'Exporting'}</text>`)}
+                    ${node('batt', '🔋', fmt(batNet), 'Battery',
+                           `<text x="${N.batt.x}" y="${N.batt.y+36}" text-anchor="middle" font-size="12" fill="${soc>50?'var(--good)':soc>20?'var(--sun)':'var(--bad)'}">SoC ${soc.toFixed(0)}%</text>
+                            <rect x="${N.batt.x-26}" y="${N.batt.y+44}" width="52" height="4" rx="2" fill="var(--panel-line)"/>
+                            <rect x="${N.batt.x-26}" y="${N.batt.y+44}" width="${52*(Math.max(0,Math.min(100,soc))/100)}" height="4" rx="2" fill="${soc>50?'var(--good)':soc>20?'var(--sun)':'var(--bad)'}"/>`)}
+                    ${node('home', '🏠', fmt(load), 'Home', '')}
+        `;
+      }
 
     getPowerValue(elementId) {
       const text = document.getElementById(elementId)?.textContent || '0 W';

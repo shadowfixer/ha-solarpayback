@@ -17,10 +17,10 @@ A self-hosted, privacy-first solar payback dashboard for Home Assistant. Runs en
 ## Features
 
 - **Auto-pulls from Home Assistant** — Fox ESS Cloud (generation, export, battery, grid, load) + Octopus Energy (import/export rates)
-- **Payback calculation** — Solar used, export income, cheap-rate battery charging, axle.energy grid events
+- **Payback calculation** — Solar used, export income (solar/battery split), battery self-use value, axle.energy grid events
 - **Manual entries** — Tariff history (rate changes over time), grid event payments (date + £)
-- **Monthly history** — Auto-synced from HA history (on first load, then **daily overnight**), with MCS estimate comparison
-- **Live view** — Real-time power flow via HA WebSocket (PV, battery, grid, house load)
+- **Monthly history** — Auto-synced from HA history (on first load, then **daily overnight**), with MCS estimate comparison — click any month for a read-only breakdown popup
+- **Live view** — Real-time power-flow diagram (PV, battery, grid, house load) in the Energy-distribution style, with animated flows; polled every ~20 s
 - **Export** — PDF report, Excel (.xlsx), CSV
 - **Light/dark theme** — Follows system preference, manual toggle, persists in localStorage
 - **Responsive** — Works on desktop, tablet, mobile
@@ -65,17 +65,17 @@ The dashboard auto-detects Fox ESS entities from the `garage_foxess_` prefix. If
 
 ## Payback Calculation
 
-Matches SolarPayBack's methodology:
-
 | Component | Formula |
 |-----------|---------|
-| **Solar used** | `Generated - Exported` × Day rate |
-| **Export income** | `Exported` × Export rate |
-| **Battery saving** | `Bat charge` × (Day rate × 90% − Night rate) |
+| **Solar used** | PV consumed directly by the house × Day rate |
+| **Export income** | Slot-accurate export income (per half-hour rate), split Solar / Battery |
+| **Battery self-use value** | Battery discharge used in the house, priced at the import rate it avoided |
 | **Grid events** | Manual entries (date + £) |
-| **Total saved** | Sum of above |
+| **Total saved** | Sum of the above |
 
 **Payback date** — Projected using UK seasonal profile (winter months weighted lower).
+The Payback tab charts cumulative savings **With vs Without Battery**, so you can see
+what the battery adds on top of the panels (grid-event income counts in both series).
 
 ## Data Flow
 
