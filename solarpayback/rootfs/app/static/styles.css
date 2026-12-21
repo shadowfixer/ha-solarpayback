@@ -752,6 +752,41 @@ tbody tr:hover { background: var(--paper); }
   margin-top: 18px;
 }
 .modal-compact .stats-grid { grid-template-columns: repeat(3, 1fr); }
+
+/* Axle view — earnings card, using the app's own theme (matches other cards) */
+.axle-card {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  max-width: 720px;
+}
+.axle-header { display:flex; gap:8px; align-items:center; color:var(--sun); margin-bottom:14px; font-size:1.3rem; font-weight:800; }
+.axle-bolt { font-size:1.1rem; }
+.axle-event { margin:-6px 0 12px; font-size:0.9rem; font-weight:700; color:var(--sun-ink); background:var(--sun-soft); border:1px solid var(--sun); border-radius:8px; padding:8px 12px; letter-spacing:0.02em; }
+.axle-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.axle-metric { min-width:0; }
+.axle-metric + .axle-metric { border-left:1px solid var(--line); padding-left:12px; }
+.axle-caption { font-size:0.8rem; font-weight:600; color:var(--muted); }
+.axle-amount { font-size:1.4rem; font-weight:800; color:var(--ink); margin-top:4px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.axle-detail { font-size:0.72rem; color:var(--muted); margin-top:5px; }
+.axle-divider { border-top:1px solid var(--line); margin:14px 0 12px; }
+.axle-divider.axle-lower { margin:5px 0 10px; }
+.axle-chart-title { margin-bottom:5px; }
+#axleChart svg { display:block; width:100%; height:auto; max-height:200px; overflow:visible; }
+.axle-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.axle-stat { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:9px 12px; min-width:0; }
+.axle-note { font-size:0.72rem; color:var(--muted); margin-top:12px; line-height:1.45; }
+.axle-note.axle-warn { color:var(--sun-ink); background:var(--sun-soft); border-radius:8px; padding:8px 10px; }
+.axle-referral-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px; }
+.axle-referral-row .axle-amount { flex:0 0 auto; }
+.axle-referral-row input { flex:1 1 140px; min-width:120px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--field); color:var(--ink); font:inherit; }
+.axle-referral-row .axle-referral-save { flex:0 0 auto; }
+@media (max-width:480px) {
+  .axle-metrics { grid-template-columns:1fr; }
+  .axle-metric + .axle-metric { border-left:none; padding-left:0; border-top:1px solid var(--line); padding-top:10px; }
+}
 @media (max-width: 480px) {
   .modal-compact .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }

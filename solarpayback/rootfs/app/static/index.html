@@ -13,10 +13,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 
   <!-- Theme script: runs in <head> before paint -->
-    <script src="theme.js?v=1.4.4"></script>
+    <script src="theme.js?v=1.4.5"></script>
 
     <!-- Styles -->
-    <link rel="stylesheet" href="styles.css?v=1.4.4">
+    <link rel="stylesheet" href="styles.css?v=1.4.5">
 </head>
 <body>
   <!-- Header -->
@@ -241,6 +241,14 @@
       </section>
     </section>
 
+    <!-- Axle View -->
+    <section id="view-axle" class="view" hidden aria-labelledby="axle-title">
+      <header class="view-header">
+        <h1 id="axle-title">Axle Energy</h1>
+      </header>
+      <div id="axleCard" style="max-width:720px;"></div>
+    </section>
+
     <!-- Settings View -->
     <section id="view-settings" class="view" hidden aria-labelledby="settings-title">
       <header class="view-header">
@@ -410,6 +418,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 2l4 4-4 4M8 18l4-4 4 4M3 12h18"/></svg>
       <span>Payback</span>
     </a>
+    <a href="#axle" class="nav-item" data-view="axle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+      <span>Axle</span>
+    </a>
     <a href="#settings" class="nav-item" data-view="settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
       <span>Settings</span>
@@ -485,6 +497,6 @@
   </div>
 
   <!-- Scripts -->
-    <script type="module" src="js/app.js?v=1.4.4"></script>
+    <script type="module" src="js/app.js?v=1.4.5"></script>
 </body>
 </html>

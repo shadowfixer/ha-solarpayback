@@ -2,6 +2,21 @@
 
 All notable changes to the **HA SolarPayBack** add-on.
 
+## [1.4.5] - 2026-12-21 (UI)
+
+### New Axle view (bottom tab)
+- Added an **Axle** tab replicating the community axle-energy-earnings-card:
+  today's earnings, current-month estimate, lifetime tracked earnings, a 12-month
+  bar chart (app theme), best tracked month and average completed month.
+- Unlike the HA card, all figures are computed from this app's own **Grid Events**
+  table — no helper entities required. Referral payments are excluded.
+- Optional event-status line (EVENT ACTIVE / Next event) appears when an Axle VPP
+  integration (HACS: `deanhalllincoln/ha-axle-vpp`) provides its sensors; both the
+  unprefixed and device-prefixed entity names are supported.
+- Added a **Referral tracker** section: a standalone, manually-updated total of
+  referral income (stored in app settings). Deliberately **not** included in any
+  earnings or payback figure — the card above already excludes referral payments.
+
 ## [1.4.4] - 2026-12-15 (UI)
 
 ### Live view — energy-distribution style flow diagram
