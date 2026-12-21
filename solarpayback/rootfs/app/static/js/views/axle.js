@@ -75,8 +75,13 @@ export class AxleView {
     if (Number.isFinite(monthly)) all.push([current, monthly]);
     const historyIndex = new Map(all);
 
+    // Chart window: at least 6 slots (padding backwards with "—" no-data months
+    // that contribute nothing to any figure), growing one bar per month up to a
+    // rolling 12. Never shows future months.
+    const MIN_BARS = 6;
     const firstMonth = all[0]?.[0] || current;
-    const startMonth = [firstMonth, shiftMonth(current, -11)].sort().at(-1);
+    const earliest = [firstMonth, shiftMonth(current, -(MIN_BARS - 1))].sort().at(0);
+    const startMonth = [earliest, shiftMonth(current, -11)].sort().at(-1);
     const history = [];
     for (let k = startMonth; k <= current; k = shiftMonth(k, 1)) {
       history.push({ key: k, value: historyIndex.has(k) ? historyIndex.get(k) : null });
