@@ -2,14 +2,19 @@
 
 All notable changes to the **HA SolarPayBack** add-on.
 
+## [1.4.6] - 2026-12-21 (UI)
+
+### Axle chart — minimum 6 slots
+- The Axle view's monthly chart now shows a **minimum of 6 slots** (padding back
+  with "no data" dashes that contribute nothing to any figure), growing one bar
+  per month up to a rolling 12.
+
 ## [1.4.5] - 2026-12-21 (UI)
 
 ### New Axle view (bottom tab)
 - Added an **Axle** tab replicating the community axle-energy-earnings-card:
   today's earnings, current-month estimate, lifetime tracked earnings, a 12-month
-  bar chart (app theme), best tracked month and average completed month. The chart shows a minimum of
-  6 slots (padding back with "no data" dashes that contribute nothing to figures),
-  growing one bar per month up to a rolling 12.
+  bar chart (app theme), best tracked month and average completed month.
 - Unlike the HA card, all figures are computed from this app's own **Grid Events**
   table — no helper entities required. Referral payments are excluded.
 - Optional event-status line (EVENT ACTIVE / Next event) appears when an Axle VPP
