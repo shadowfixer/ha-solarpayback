@@ -2,6 +2,14 @@
 
 All notable changes to the **HA SolarPayBack** add-on.
 
+## [1.4.7] - 2026-12-21 (UI)
+
+### Dashboard — payback milestones (5/10/15/20/25 years)
+- The Dashboard's "25 years" panel now shows the **net position at 5, 10, 15, 20 and
+  25 years** after install, as a row of chips under the break-even readout
+  (green "£X ahead" / red "£Y to go"). Figures follow the active scenario
+  (Cautious / Expected / Optimistic).
+
 ## [1.4.6] - 2026-12-21 (UI)
 
 ### Axle chart — minimum 6 slots

@@ -122,22 +122,30 @@ export class RunwayView {
   }
 
   // Break-even: first year cumulative >= cost, fractional within that year.
+  // Also returns the cumulative NET position at 5/10/15/20/25-year milestones,
+  // which the Dashboard shows alongside the 25-year figure.
   analyze(years, systemCost) {
     // Sum ALL 25 years for netAfter25; find break-even separately (do NOT break out
     // of the loop, or the "after 25 years" figure would only cover savings up to the
     // break-even year — making a faster break-even look like it ends up worse off).
     let cum = 0;
     let breakEven = null;
+    const cumByYear = [];
     for (let i = 0; i < 25; i++) {
       const ysave = Math.max(0, years[i]);
       const before = cum;
       cum += ysave;
+      cumByYear.push(cum);
       if (!breakEven && systemCost > 0 && cum >= systemCost) {
         const denom = ysave > 0 ? ysave : 1;
         breakEven = { year: i + 1, years: i + Math.min(1, Math.max(0, (systemCost - before) / denom)) };
       }
     }
-    return { breakEven, netAfter25: cum - systemCost };
+    const milestones = [5, 10, 15, 20, 25].map(n => ({
+      years: n,
+      net: (cumByYear[n - 1] !== undefined ? cumByYear[n - 1] : cum) - systemCost
+    }));
+    return { breakEven, netAfter25: cum - systemCost, milestones };
   }
 
   // --- Markup --------------------------------------------------------------
@@ -147,7 +155,7 @@ export class RunwayView {
       : '—';
 
     const strip1 = this.strip1(model);
-    const { breakEven, netAfter25 } = this.analyze(model.savings[this.scenario], model.systemCost);
+    const { breakEven, netAfter25, milestones } = this.analyze(model.savings[this.scenario], model.systemCost);
     const strip2 = this.strip2(model, breakEven);
     const positions = Object.fromEntries(Object.keys(SCENARIOS).map(k =>
       [k, this.analyze(model.savings[k], model.systemCost).breakEven]));
@@ -176,6 +184,7 @@ export class RunwayView {
           </div>
           <div class="runway-readout">
             ${this.readout(breakEven, netAfter25)}
+            ${this.milestonesRow(milestones)}
             ${this.range(positions)}
           </div>
         </div>
@@ -252,6 +261,23 @@ export class RunwayView {
     return `<span><strong>Break-even in ${breakEven.years.toFixed(1)} years</strong></span>
             <span class="muted">(year ${breakEven.year}, ${monthLabel})</span>
             <span class="runway-net">${netAfter25 >= 0 ? `${Utils.fmtCurrency(netAfter25, 0)} ahead after 25 years` : `${Utils.fmtCurrency(Math.abs(netAfter25), 0)} still owing after 25 years`}</span>`;
+  }
+
+  // Milestone row: cumulative NET position at 5/10/15/20/25 years after install,
+  // for the active scenario. Positive = ahead of the system cost; negative = still owing.
+  milestonesRow(milestones) {
+    if (!milestones || !milestones.length) return '';
+    const chips = milestones.map(m => {
+      const positive = m.net >= 0;
+      const value = positive
+        ? `${Utils.fmtCurrency(m.net, 0)} ahead`
+        : `${Utils.fmtCurrency(Math.abs(m.net), 0)} to go`;
+      return `<div class="runway-milestone">
+          <span class="runway-milestone-label">${m.years} yr</span>
+          <span class="runway-milestone-value ${positive ? 'runway-milestone-ahead' : 'runway-milestone-owing'}">${value}</span>
+        </div>`;
+    }).join('');
+    return `<div class="runway-milestones" role="group" aria-label="Net position at 5, 10, 15, 20 and 25 years">${chips}</div>`;
   }
 
   range(positions) {
